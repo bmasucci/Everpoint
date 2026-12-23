@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Texts the user sees (names, moods, error messages); CoreText.uk.resx holds the Ukrainian translation. -->
+    <EmbeddedResource Update="Localization\CoreText.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)CoreText.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>Everpoint.Core.Localization</StronglyTypedNamespace>
+      <StronglyTypedClassName>CoreText</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Everpoint.Tests" />
+  </ItemGroup>
+</Project>

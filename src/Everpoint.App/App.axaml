@@ -1,0 +1,987 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="using:Everpoint.App.Controls"
+             x:Class="Everpoint.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <!-- Palette: near-black, soft blue glow, glass surfaces -->
+    <Color x:Key="SystemAccentColor">#5B7CFF</Color>
+    <SolidColorBrush x:Key="TextBrush" Color="#ECEEF3" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#8C919D" />
+    <LinearGradientBrush x:Key="SectionGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#D9FFB37A" Offset="0" />
+      <GradientStop Color="#D9FF8FB8" Offset="0.55" />
+      <GradientStop Color="#D9BE9BFF" Offset="1" />
+    </LinearGradientBrush>
+    <!-- the song parts' colours: amber, pink, violet -->
+    <LinearGradientBrush x:Key="PartsGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#FFB37A" Offset="0" />
+      <GradientStop Color="#FF8FB8" Offset="0.55" />
+      <GradientStop Color="#BE9BFF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="AccentBrush" Color="#5B7CFF" />
+    <SolidColorBrush x:Key="RootBrush" Color="#FFB37A" />
+    <SolidColorBrush x:Key="SelectedPillBrush" Color="#E60A0B0D" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#12FFFFFF" />
+
+    <!-- Glass: a translucent tint with a sheen falling from the top-left corner, a rim that catches the light
+         on top and fades towards the bottom, and (in the style) a thin inner highlight under the top edge -->
+    <LinearGradientBrush x:Key="GlassBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#463F4350" Offset="0" />
+      <GradientStop Color="#3024262D" Offset="0.35" />
+      <GradientStop Color="#35191A20" Offset="0.7" />
+      <GradientStop Color="#3E15161B" Offset="1" />
+    </LinearGradientBrush>
+      <LinearGradientBrush x:Key="ToneBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#FFB37A" Offset="0" />
+        <GradientStop Color="#FF8FB8" Offset="0.55" />
+        <GradientStop Color="#BE9BFF" Offset="1" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="ToneGlassBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#2EFFB37A" Offset="0" />
+        <GradientStop Color="#2EFF8FB8" Offset="0.55" />
+        <GradientStop Color="#2EBE9BFF" Offset="1" />
+      </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GlassBorderBrush" StartPoint="0%,0%" EndPoint="30%,100%">
+      <GradientStop Color="#75FFFFFF" Offset="0" />
+      <GradientStop Color="#26FFFFFF" Offset="0.35" />
+      <GradientStop Color="#0DFFFFFF" Offset="0.75" />
+      <GradientStop Color="#1AFFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <!-- Dialogs: the panels' glass on an opaque dark base (nothing behind them should show through the text),
+         with the same sheen from the top-left and a faint blue-violet glow in the lower right -->
+    <LinearGradientBrush x:Key="DialogBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#FF2A2C35" Offset="0" />
+      <GradientStop Color="#FF1A1B22" Offset="0.38" />
+      <GradientStop Color="#FF15161C" Offset="0.72" />
+      <GradientStop Color="#FF1A1A2C" Offset="1" />
+    </LinearGradientBrush>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+
+    <Style Selector="Window">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+
+    <Style Selector="Border.glass">
+      <Setter Property="Background" Value="{StaticResource GlassBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="Padding" Value="14" />
+      <Setter Property="BoxShadow" Value="0 18 48 0 #50000000, inset 0 1 0 0 #40FFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 28 0 #12FFFFFF" />
+    </Style>
+
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+      <Setter Property="Margin" Value="2,10,0,8" />
+    </Style>
+    <Style Selector="TextBlock.rowlabel">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="2,8,8,0" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+    </Style>
+
+    <!-- Sidebar lists: pill selection like the reference -->
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Margin" Value="0,1" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SelectedPillBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SelectedPillBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+
+    <!-- Round icon button (settings) -->
+    <Style Selector="Button.icon">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="{StaticResource GlassBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- "Sign in": as tall and round as the icons beside it, as wide as its word -->
+    <Style Selector="Button.icon.signin">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="MinWidth" Value="40" />
+      <Setter Property="Padding" Value="14,0" />
+    </Style>
+    <!-- signed in: the address's first letter in the song parts' colours -->
+    <Style Selector="Button.icon.account">
+      <Setter Property="Background" Value="{StaticResource PartsGradient}" />
+      <Setter Property="BorderBrush" Value="#40FFFFFF" />
+    </Style>
+    <Style Selector="Button.icon.account:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource PartsGradient}" />
+      <Setter Property="Opacity" Value="0.9" />
+    </Style>
+    <Style Selector="Button.icon.account.supporter /template/ ContentPresenter">
+      <Setter Property="BoxShadow" Value="0 0 16 0 #66FF8FB8" />
+    </Style>
+    <!-- menus (the file menu on a phone, the neck's right-click menu): glass too, roomy rows for a finger -->
+    <Style Selector="MenuFlyoutPresenter, ContextMenu">
+      <Setter Property="Background" Value="{StaticResource DialogBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Padding" Value="6" />
+    </Style>
+    <Style Selector="MenuFlyoutPresenter MenuItem, ContextMenu MenuItem">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="14,9" />
+      <Setter Property="MinWidth" Value="160" />
+    </Style>
+    <!-- menus and hints that drop down: the same glass as the dialogs -->
+    <Style Selector="FlyoutPresenter">
+      <Setter Property="Background" Value="{StaticResource DialogBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
+    <!-- the settings menu scrolls in its own list: the frame around it never adds a second scroll bar -->
+    <Style Selector="FlyoutPresenter.settings">
+      <Setter Property="MaxHeight" Value="10000" />
+      <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="FlyoutPresenter.warming">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="FlyoutPresenter /template/ Border">
+      <Setter Property="BoxShadow" Value="inset 0 1 0 0 #40FFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 28 0 #12FFFFFF" />
+    </Style>
+
+    <!-- small round "i" button that opens a hint -->
+    <Style Selector="Button.info">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" /> <!-- upright: the font has no real italic, a slanted "i" looked like a hair -->
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="#18FFFFFF" />
+      <Setter Property="BorderBrush" Value="#30FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Button.tune">
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="MinHeight" Value="20" />
+      <Setter Property="FontSize" Value="9" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Colour swatches in the settings menu -->
+    <Style Selector="Button.swatch">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Button.swatch.selected">
+      <Setter Property="BorderBrush" Value="#E8ECF5" />
+    </Style>
+    <Style Selector="Button.swatch:pointerover /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="#80FFFFFF" />
+    </Style>
+    <Style Selector="Button.paint">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Margin" Value="0,0,8,8" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!-- Pill lists (types, scales, intervals) wrap horizontally -->
+    <Style Selector="ListBox.pills">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.pills ListBoxItem">
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="#0FFFFFFF" />
+      <Setter Property="BorderBrush" Value="#24FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ListBox.pills ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#E8ECF5" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+    <Style Selector="ListBox.pills ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#E8ECF5" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+    <Style Selector="ListBox.pills ListBoxItem:selected">
+      <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+    <!-- a row of the theory panel: one line that scrolls sideways, the bar in the gap between its buttons and the next row -->
+    <Style Selector="ListBox.pills.row">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,14" />
+        </ItemsPanelTemplate>
+      </Setter>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+      <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <!-- the interval sizes: the pills fold onto the next line instead of scrolling -->
+    <Style Selector="ListBox.pills.wrap">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <WrapPanel ItemSpacing="6" LineSpacing="6" />
+        </ItemsPanelTemplate>
+      </Setter>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="Margin" Value="0,0,0,14" />
+    </Style>
+    <Style Selector="ListBox.pills.row ListBoxItem">
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+    <Style Selector="ScrollViewer.row">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+      <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector=":is(Control).rowbody">
+      <Setter Property="Margin" Value="0,0,0,14" />
+    </Style>
+    <!-- the places of a note (fingering): pills one under another, each with a second line -->
+    <Style Selector="ListBox.pills.places">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <StackPanel Spacing="6" />
+        </ItemsPanelTemplate>
+      </Setter>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ListBox.pills.places ListBoxItem">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="ListBox.pills.places ListBoxItem:selected TextBlock.muted">
+      <Setter Property="Foreground" Value="#4A5060" />
+    </Style>
+    <!-- pills followed by other buttons in the same row -->
+    <Style Selector="ListBox.pills.inline">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.pills.inline ListBoxItem">
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+
+    <!-- a theory section that is not chosen: still laid out (it keeps the panel's height), but not seen or clicked -->
+    <Style Selector=":is(Control).unchosen">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <!-- Theory sections: a switch like the note picker, the light pill drawn (and gliding) behind the choice -->
+    <!-- the switches between places (sections, theory sections, whole neck / shape…) are glass like the panels:
+         the sheen, the rim catching the light on top, a soft shadow; the choices inside them stay flat -->
+    <Style Selector="Border.segments">
+      <Setter Property="Background" Value="{StaticResource GlassBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="Margin" Value="0,2,0,6" />
+      <Setter Property="BoxShadow" Value="0 8 24 0 #40000000, inset 0 1 0 0 #40FFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 18 0 #12FFFFFF" />
+    </Style>
+    <!-- the big ones, as tall as the root picker's notes: the sections at the top and the root picker itself -->
+    <Style Selector="Border.segments.big">
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="CornerRadius" Value="26" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="BoxShadow" Value="0 18 48 0 #50000000, inset 0 1 0 0 #40FFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 28 0 #12FFFFFF" />
+    </Style>
+    <!-- the sections at the top: three equal parts, as long as the root picker -->
+    <Style Selector="ListBox.segments.thirds">
+      <!-- no sideways scrolling, or the grid would get endless width and pack the three to the left -->
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ListBox.segments.thirds ListBoxItem">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <!-- "soon": a small glowing word next to a section that isn't open yet, its own name faint -->
+    <Style Selector="ListBox.segments ListBoxItem:disabled /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="#6B707C" />
+    </Style>
+    <Style Selector="TextBlock.soon">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Margin" Value="5,0,0,0" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Foreground">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#FFD27A" Offset="0" />
+          <GradientStop Color="#FF8FB8" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="Effect">
+        <DropShadowEffect OffsetX="0" OffsetY="0" BlurRadius="10" Color="#FFFFB37A" Opacity="0.9" />
+      </Setter>
+    </Style>
+    <!-- on the light pill of the chosen section: deeper colours, so it still glows instead of fading out -->
+    <Style Selector="ListBox.segments.big ListBoxItem">
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Padding" Value="20,0" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <!-- the three sections are centred in their thirds anyway: little padding, so a phone still fits "Technique soon" -->
+    <Style Selector="ListBox.segments.thirds ListBoxItem">
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="FontSize" Value="18" />
+    </Style>
+    <!-- at the bottom of a phone -->
+    <Style Selector="ListBox.segments.thirds.tight ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="14" />
+    </Style>
+    <!-- no room beside the name there: "soon" sits over its end -->
+    <Style Selector="ListBox.segments.thirds.tight TextBlock.soon">
+      <Setter Property="Margin" Value="-25,-9,0,0" />
+    </Style>
+    <!-- the smaller two-way switches in the header -->
+    <Style Selector="Border.segments.small">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="3" />
+      <Setter Property="CornerRadius" Value="19" />
+    </Style>
+    <Style Selector="Button.segment">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="13,6" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="Transitions">
+        <Transitions><BrushTransition Property="Foreground" Duration="0:0:0.18" /></Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Panel.tight Button.segment">
+      <Setter Property="Padding" Value="8,6" />
+    </Style>
+    <Style Selector="Button.segment /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.segment:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+    </Style>
+    <Style Selector="Button.segment.selected">
+      <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+    <Style Selector="Button.segment.selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+    <Style Selector="Button.segment.selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.segments">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="2" />
+        </ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.segments ListBoxItem">
+      <Setter Property="Padding" Value="16,7" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Transitions">
+        <Transitions><BrushTransition Property="Foreground" Duration="0:0:0.18" /></Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.segments ListBoxItem:selected /template/ ContentPresenter, ListBox.segments ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+    <Style Selector="ListBox.segments ListBoxItem:selected">
+      <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+    <!-- "Common chords": a ready-made preset, not a setting, so it reads as a heading -->
+    <Style Selector="TextBlock.presets">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="2,6,12,0" />
+      <Setter Property="Foreground">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+          <GradientStop Color="#FFFFFF" Offset="0" />
+          <GradientStop Color="#C9D4FF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <!-- the modes rail is compact so the whole window fits without scrolling -->
+    <Style Selector="Border.rail ListBoxItem">
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="Border.rail ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#33455FC8" />
+    </Style>
+    <Style Selector="Border.rail ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#405B7CFF" />
+    </Style>
+    <Style Selector="Border.rail ListBoxItem:selected">
+      <Setter Property="BorderBrush" Value="#AA5B7CFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- the guide's topics: roomier than the modes rail, each with its number in the gradient -->
+    <Style Selector="Border.rail ListBox.technique ListBoxItem">
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Margin" Value="0,0,0,2" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="TextBlock.topicnumber">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Margin" Value="0,2,0,0" />
+      <Setter Property="Foreground">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#FFB37A" Offset="0" />
+          <GradientStop Color="#FF8FB8" Offset="0.55" />
+          <GradientStop Color="#BE9BFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <!-- a riff's "Open in the editor": filled with the song parts' gradient, dark text, like a chosen part of the tab -->
+    <Style Selector="Button.openriff">
+      <Setter Property="Padding" Value="18,9" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="{StaticResource PartsGradient}" />
+    </Style>
+    <Style Selector="Button.openriff /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource PartsGradient}" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+    <Style Selector="Button.openriff:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource PartsGradient}" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+      <Setter Property="Opacity" Value="0.88" />
+    </Style>
+    <Style Selector="Button.openriff:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource PartsGradient}" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+      <Setter Property="Opacity" Value="0.75" />
+    </Style>
+    <!-- the tempo in the info panel: plain text until the pointer is over it, then a field to type in -->
+    <Style Selector="TextBox.tempo">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Padding" Value="2,2" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="MaxLength" Value="3" />
+    </Style>
+    <Style Selector="TextBox.tempo:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="BorderBrush" Value="#40FFFFFF" />
+    </Style>
+    <Style Selector="TextBox.tempo:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="#1EFFFFFF" />
+      <Setter Property="BorderBrush" Value="#BE9BFF" />
+    </Style>
+    <Style Selector="Button.tempostep">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.tempostep:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <!-- the metronome chip: a soft light even when off, so it is seen at once -->
+    <Style Selector="Button.chip.metronome /template/ ContentPresenter">
+      <Setter Property="BoxShadow" Value="0 0 14 0 #33BE9BFF" />
+    </Style>
+    <!-- the chosen topic: rimmed with the song parts' gradient (amber, pink, violet), the same colours faintly inside -->
+    <Style Selector="Border.rail ListBox.technique ListBoxItem:selected">
+      <Setter Property="BorderBrush">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#E0FFB37A" Offset="0" />
+          <GradientStop Color="#D0FF8FB8" Offset="0.55" />
+          <GradientStop Color="#C0BE9BFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Border.rail ListBox.technique ListBoxItem:selected /template/ ContentPresenter, Border.rail ListBox.technique ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#26FFB37A" Offset="0" />
+          <GradientStop Color="#1CFF8FB8" Offset="0.55" />
+          <GradientStop Color="#18BE9BFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Border.rail ListBox.theory ListBoxItem:selected">
+      <Setter Property="BorderBrush" Value="#AAE0789A" />
+    </Style>
+    <!-- the two main sections in the rail, tinted with the background's glows: the editor deep blue into violet,
+         theory pink-violet into the sunset orange -->
+    <Style Selector="Border.featured">
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+          <GradientStop Color="#46304AC0" Offset="0" />
+          <GradientStop Color="#367A4BD8" Offset="0.65" />
+          <GradientStop Color="#0A7A4BD8" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BoxShadow" Value="0 0 16 0 #40304AC0" />
+    </Style>
+    <Style Selector="Border.featured.theory">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+          <GradientStop Color="#3CD07AD8" Offset="0" />
+          <GradientStop Color="#2EFF5A3C" Offset="0.65" />
+          <GradientStop Color="#08FF5A3C" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BoxShadow" Value="0 0 16 0 #38D07AD8" />
+    </Style>
+    <!-- Technique: warm amber into gold, the root notes' colour -->
+    <Style Selector="Border.featured.technique">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+          <GradientStop Color="#5CFFB37A" Offset="0" />
+          <GradientStop Color="#40E0A030" Offset="0.65" />
+          <GradientStop Color="#08D6B23A" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BoxShadow" Value="0 0 16 0 #34FFB37A" />
+    </Style>
+    <Style Selector="Border.rail Button.nav">
+      <Setter Property="Padding" Value="10,8" />
+    </Style>
+
+    <!-- Flat sidebar buttons (Library / Save) -->
+    <Style Selector="Button.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+    </Style>
+
+    <!-- Root-note buttons: round, quiet; the selected one is a solid soft-white pill -->
+    <Style Selector="Button.note">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="1,0" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector="Button.note:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+    </Style>
+    <Style Selector="Button.note.selected /template/ ContentPresenter, Button.note.selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#0B0C10" />
+    </Style>
+
+    <!-- the editor panel scrolls when its rows don't fit, but not for a moment while it grows -->
+    <Style Selector="ScrollViewer.editor">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+    <Style Selector="ctl|GlidingHeight:gliding ScrollViewer.editor">
+      <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+    </Style>
+
+    <!-- Extension chips -->
+    <Style Selector="ToggleButton.chip">
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="#0FFFFFFF" />
+      <Setter Property="BorderBrush" Value="#24FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ToggleButton.chip.row">
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+    <Style Selector="ToggleButton.chip.mini">
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="9,4" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="CornerRadius" Value="11" />
+    </Style>
+    <Style Selector="ToggleButton.chip:disabled">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="#335B7CFF" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+
+    <!-- the same look for a button that opens a menu; lit while something in it is on -->
+    <Style Selector="Button.chip">
+      <Setter Property="Margin" Value="0,0,6,0" />
+      <Setter Property="Padding" Value="14,6" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="#0FFFFFFF" />
+      <Setter Property="BorderBrush" Value="#24FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.chip:disabled">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Button.chip.on /template/ ContentPresenter">
+      <Setter Property="Background" Value="#335B7CFF" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    </Style>
+    <Style Selector="Path.chevron">
+      <Setter Property="Data" Value="M 0,0 L 4,4 L 8,0" />
+      <Setter Property="Stroke" Value="{StaticResource TextBrush}" />
+      <Setter Property="StrokeThickness" Value="1.6" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- the tone in the header: glass, with a rim in the logo's colours so that it is noticed -->
+    <Style Selector="Button.tone">
+      <Setter Property="Height" Value="40" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="CornerRadius" Value="20" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="{StaticResource ToneGlassBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource ToneBrush}" />
+      <Setter Property="BorderThickness" Value="1.2" />
+    </Style>
+    <Style Selector="Button.tone.small">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Button.tone /template/ ContentPresenter, Button.tone:pointerover /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="{StaticResource ToneBrush}" />
+    </Style>
+    <Style Selector="ListBox.tones">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Width" Value="270" />
+    </Style>
+    <Style Selector="ListBox.tones ListBoxItem">
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="14,9" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ListBox.tones ListBoxItem:selected /template/ ContentPresenter, ListBox.tones ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource ToneGlassBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource ToneBrush}" />
+    </Style>
+
+    <!-- Round accent play button, like the reference's send button -->
+    <Style Selector="Button.play">
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="CornerRadius" Value="24" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontSize" Value="18" />
+    </Style>
+    <Style Selector="Button.play:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#7391FF" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- the light behind it: steady, and breathing until something has been played -->
+    <Style Selector="Ellipse.halo">
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Opacity" Value="0.45" />
+      <Setter Property="Fill">
+        <RadialGradientBrush>
+          <GradientStop Color="#FF7C6BFF" Offset="0.5" />
+          <GradientStop Color="#807C6BFF" Offset="0.72" />
+          <GradientStop Color="#007C6BFF" Offset="1" />
+        </RadialGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Ellipse.halo.inviting">
+      <Style.Animations>
+        <Animation Duration="0:0:1.4" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.3" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+
+    <!-- Dialogs: a glass card (in the browser) or window (on the desktop) -->
+    <Style Selector="Border.dialog">
+      <Setter Property="Background" Value="{StaticResource DialogBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="BoxShadow" Value="0 28 72 0 #B0000000, inset 0 1 0 0 #40FFFFFF, inset 0 -1 0 0 #14000000, inset 0 0 28 0 #12FFFFFF" />
+    </Style>
+    <!-- every button in a dialog is one of two kinds, both rounded: quiet glass, or the accent for the main action -->
+    <Style Selector=":is(ctl|DialogPanel) Button">
+      <Setter Property="Padding" Value="16,8" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="BorderBrush" Value="#22FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) Button:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1EFFFFFF" />
+      <Setter Property="BorderBrush" Value="#30FFFFFF" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) Button:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#06FFFFFF" />
+      <Setter Property="BorderBrush" Value="#12FFFFFF" />
+      <Setter Property="Foreground" Value="#50FFFFFF" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) Button.primary">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) Button.primary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#7391FF" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) Button.primary:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#405B7CFF" />
+      <Setter Property="Foreground" Value="#80FFFFFF" />
+    </Style>
+    <!-- the name field: a soft rounded well that lights up blue when typing -->
+    <Style Selector=":is(ctl|DialogPanel) TextBox">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="Background" Value="#0AFFFFFF" />
+      <Setter Property="BorderBrush" Value="#22FFFFFF" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) TextBox:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="BorderBrush" Value="#30FFFFFF" />
+    </Style>
+    <Style Selector=":is(ctl|DialogPanel) TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="#12FFFFFF" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- a list in a dialog sits in a faint well of its own -->
+    <Style Selector=":is(ctl|DialogPanel) ListBox">
+      <Setter Property="Background" Value="#06FFFFFF" />
+      <Setter Property="BorderBrush" Value="#12FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="6" />
+    </Style>
+
+    <!-- Text accent buttons in dialogs -->
+    <Style Selector="Button.primary">
+      <Setter Property="Padding" Value="18,8" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#7391FF" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <!-- the quiet links under the page -->
+    <Style Selector="Button.foot">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+    </Style>
+    <Style Selector="Button.foot:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.ghost">
+      <Setter Property="Padding" Value="16,8" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="BorderBrush" Value="#22FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- a little more, a little less; held down it goes on -->
+    <Style Selector="RepeatButton.shift">
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="BorderBrush" Value="#22FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- nothing to undo or delete: fainter than the others, not a brighter grey -->
+    <Style Selector="Button.ghost:disabled">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Button.ghost:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="BorderBrush" Value="#22FFFFFF" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <!-- the playback panel on a phone: every button equally tall, "+ Step" lit as the one used most -->
+    <Style Selector="Button.ghost.even, ToggleButton.chip.even">
+      <Setter Property="Height" Value="38" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton.chip.even">
+      <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <Style Selector="Button.ghost.main">
+      <Setter Property="Background" Value="#335B7CFF" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- a pair of equal buttons in the info panel -->
+    <Style Selector="Button.ghost.action">
+      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <!-- the song's parts under the tab strip ("Intro", "Chorus 2"); the one playing (or selected) is lit -->
+    <Style Selector="ListBox.parts ListBoxItem">
+      <Setter Property="Padding" Value="10,3" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Foreground">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#FFB37A" Offset="0" />
+          <GradientStop Color="#FF8FB8" Offset="0.55" />
+          <GradientStop Color="#BE9BFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="Background" Value="#10FFFFFF" />
+      <Setter Property="BorderBrush" Value="#22FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBox.parts ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#22FFFFFF" />
+    </Style>
+    <Style Selector="ListBox.parts ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Color="#FFB37A" Offset="0" />
+          <GradientStop Color="#FF8FB8" Offset="0.6" />
+          <GradientStop Color="#BE9BFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BorderBrush" Value="#40FFFFFF" />
+    </Style>
+    <Style Selector="ListBox.parts ListBoxItem:selected">
+      <Setter Property="Foreground" Value="#1A1206" />
+    </Style>
+    <!-- dark text on the bright gradient (the theme would make it white) -->
+    <Style Selector="ListBox.parts ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="#1A1206" />
+    </Style>
+    <Style Selector="ListBox.parts ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="#1A1206" />
+    </Style>
+    <!-- last: wins over the general button styles above -->
+    <!-- the playback bar's buttons: the same dark glass with a shadow as its Edit / Explore switch -->
+    <Style Selector="Border#Transport Button.ghost, Border#Transport Button.chip, Border#Transport ToggleButton.chip">
+      <Setter Property="Background" Value="{StaticResource GlassBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="12,6" />
+    </Style>
+    <Style Selector="Border#Transport Button.ghost /template/ ContentPresenter, Border#Transport Button.chip /template/ ContentPresenter, Border#Transport ToggleButton.chip /template/ ContentPresenter">
+      <Setter Property="BoxShadow" Value="0 6 18 0 #40000000, inset 0 1 0 0 #33FFFFFF, inset 0 -1 0 0 #14000000" />
+    </Style>
+    <Style Selector="Border#Transport Button.ghost:disabled /template/ ContentPresenter, Border#Transport Button.chip:disabled /template/ ContentPresenter">
+      <Setter Property="BoxShadow" Value="0 4 12 0 #20000000" />
+    </Style>
+  </Application.Styles>
+</Application>
