@@ -1,0 +1,5 @@
+{
+  "name": "Everpoint",
+  "description": "An interactive guitar fretboard: scales, chords, voicings, phrase tab editor, synthesized guitar tones, and technique guide.",
+  "requestFramePermissions": []
+}
